@@ -176,7 +176,7 @@ def design_block(P):
 
 def tariffs_block(P, head="h3"):
     c = ""
-    for i, t in enumerate(PR["tariffs"], 3):
+    for i, t in enumerate(PR["tariffs"], 1):
         rows = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in t["rows"])
         c += f'<article class="box tariff rv"><p class="num">0{i}</p><h3>{t["name"]}</h3><dl>{rows}</dl><p class="price">от {rub(t["price"])}<small>/м²</small></p><a class="lnk" href="#calc" data-tariff="{t["id"]}">Рассчитать <span>→</span></a></article>'
     return f'<{head} class="svc-sub rv">Ремонт под ключ: три тарифа</{head}><div class="svc-tariffs">{c}</div><p class="svc-foot rv">Тариф — это стоимость работ, материалы считаются отдельно. Точную смету готовим бесплатно за 3 рабочих дня по вашему проекту, погрешность 5–10%.</p>'
@@ -300,6 +300,9 @@ def home():
 <p class="hero-price"><b>от {rub(35000)}/м²</b><span>Работы, материалы отдельно. При ремонте под ключ технический дизайн-проект в подарок</span></p>
 <div class="hero-act"><a class="btn mag" href="#calc">Рассчитать стоимость <span>→</span></a><a class="lnk" href="#projects">Смотреть проекты <span>↓</span></a></div></div></section>
 
+<section class="sec svc draw" id="design" aria-labelledby="draw-h"><div class="sec-head"><h2 class="giant" id="draw-h">{lines("Сначала", "проект")}</h2><p class="sec-note rv">Чертёж и объёмная модель показывают ремонт до его начала.</p></div>
+{design_block(P)}</section>
+
 <section class="stmt" aria-labelledby="stmt-h">{figs}
 <h2 class="giant" id="stmt-h"><span class="ln" data-drift="-1"><span>От бетона</span></span> <span class="ln ind" data-drift="1"><span>до готового</span></span> <span class="ln" data-drift="-1"><span>интерьера</span></span></h2>
 <p class="stmt-txt rv">Одна команда отвечает за проектирование, инженерные работы, черновую и чистовую отделку, закупку материалов и контроль качества.</p></section>
@@ -313,8 +316,8 @@ def home():
 <p class="case-txt rv">{card["prime-park"]["text"]}</p><p class="case-row-link rv"><a class="lnk" href="{P.u(card["prime-park"]["path"])}">Все фото проекта <span>→</span></a></p>
 <div class="case-row">{zones}</div></section>
 
-<section class="sec svc" id="services" aria-labelledby="svc-h"><div class="sec-head"><h2 class="giant" id="svc-h">{lines("Наши", "услуги")}</h2><p class="sec-note rv">Дизайн интерьера и ремонт под ключ. Цены за квадратный метр.</p></div>
-{design_block(P)}{tariffs_block(P)}</section>
+<section class="sec svc" id="services" aria-labelledby="svc-h"><div class="sec-head"><h2 class="giant" id="svc-h">{lines("Наши", "услуги")}</h2><p class="sec-note rv">Ремонт под ключ. Цены за квадратный метр, <a class="lnk" href="#design">дизайн-проект отдельно</a></p></div>
+{tariffs_block(P)}</section>
 {calc_block(P)}
 
 <section class="sec dirs" aria-labelledby="dirs-h"><div class="dirs-head"><h2 class="mid" id="dirs-h">Что мы<br>ремонтируем</h2><p class="rv"><a class="lnk" href="{P.u("/uslugi/")}">Все {len(GROUP)} услуг <span>→</span></a></p></div><ul class="dirs-list">{dirs}</ul></section>
@@ -423,11 +426,10 @@ def service(slug):
     price = f'<p class="ih-price">Работы от {rub(35000)}/м²</p>' if home_ and "35 000" not in d["lead"] else ""
     hero, bl = inner_hero(P, [("Главная", "/"), ("Услуги", "/uslugi/"), (short(slug), None)], d["h1"], d["lead"], img, f"{where(img)}: объект СК Деревянко", f"Наш объект: {where(img)}", d["h1"], price)
     body, toc, faqs = prose(P, d["body"])
-    extra = ""
-    if g["id"] == "dizayn" and "stile" not in slug:
-        extra = f'<section class="sec svc"><h2 class="mid">Два варианта проекта</h2>{design_block(P)}</section>'
+    top = g["id"] == "dizayn" and "stile" not in slug
+    design = f'<section class="sec svc"><h2 class="mid">{"Два варианта проекта" if top else "Сначала проект, потом ремонт"}</h2>{design_block(P)}</section>'
     ld = [bl, {"@type": "Service", "name": d["h1"], "description": d["description"], "provider": {"@id": ORG["@id"]}, "areaServed": "Москва", "url": ABS(d["path"])}] + ([faq_ld(faqs)] if faqs else [])
-    main = f'{hero}{extra}<section class="sec text">{toc_html(toc)}<article class="prose">{body}</article></section>{cta_band(P, type_=d["h1"])}{rel_projects(P, g["projects"])}{related(P, slug, g)}'
+    main = f'{hero}{design if top else ""}<section class="sec text">{toc_html(toc)}<article class="prose">{body}</article></section>{"" if top else design}{cta_band(P, type_=d["h1"])}{rel_projects(P, g["projects"])}{related(P, slug, g)}'
     render(P, d["title"], d["description"], main, ld, "services", "inner")
 
 

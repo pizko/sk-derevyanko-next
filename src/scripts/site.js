@@ -117,7 +117,7 @@
 
   /* фирменные SVG: стартуют с начала цикла, когда блок виден; можно остановить на собранном кадре */
   const anims = $$("img[data-anim]"), animT = $(".anim-t");
-  if (anims.length && !reduce) {
+  if (anims.length) {
     const src = anims.map((i) => i.getAttribute("src"));
     const still = (on) => anims.forEach((im, i) => { im.src = on ? src[i].replace(".svg", "-still.svg") : src[i]; });
     animT.hidden = false;
