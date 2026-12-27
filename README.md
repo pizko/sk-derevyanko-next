@@ -1,0 +1,34 @@
+# СК Деревянко: новая версия сайта
+
+Превью: https://pizko.github.io/sk-derevyanko-next/ (закрыто от индексации, заявки в тестовом режиме).
+Действующий сайт sk-derevyanko.ru этот репозиторий не меняет.
+
+Статический сайт: 162 страницы, без фреймворков. Нужен только Python 3.12.
+
+```
+python3 src/build.py                    # превью → dist/
+python3 tests/check.py                  # ссылки, контакты, заголовки, noindex, SVG
+python3 src/build.py --env production --lead-endpoint /send   # боевая сборка
+python3 tests/check.py --env production
+python3 -m http.server -d dist 8000     # посмотреть локально
+node tests/browser.cjs http://127.0.0.1:8000/   # проверка в Chromium
+```
+
+| Что поменять | Где |
+|---|---|
+| Телефоны, адрес, соцсети | `src/data/company.json` |
+| Цены и тарифы | `src/data/prices.json` |
+| Проекты | `src/data/projects.json`, фото в `public/assets/img/pf/` |
+| Группы услуг | `src/data/services.json` |
+| Тексты услуг и статей | `src/content/pages/`, `src/content/articles/` |
+| Анимации дизайн-проектов | `public/assets/animations/` (оригиналы, тест сверяет их побайтно) |
+
+Каждый push в `main` проверяет обе сборки и публикует превью.
+
+## Перенос на домен
+
+1. Подключить обработчик заявок (`--lead-endpoint`): он принимает POST с полями формы. Без него форма честно пишет, что заявка не отправлена.
+2. Подключить Метрику к событию `sk:event` в `src/scripts/site.js`.
+3. Сделать копию действующего сайта и базы.
+4. Выложить боевую сборку, включить 301 из `docs/redirects.md`.
+5. Проверить выборку адресов из `docs/seo-migration.csv`, отправить `sitemap.xml` в Вебмастер.

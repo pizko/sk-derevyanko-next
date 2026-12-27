@@ -1,0 +1,410 @@
+{
+"detsky-holl": [
+960,
+1280
+],
+"detsky-karta": [
+960,
+1280
+],
+"eni-komnata": [
+960,
+1280
+],
+"eni-koridor": [
+960,
+1280
+],
+"eni-pol": [
+960,
+1280
+],
+"eni-vannaya": [
+960,
+1280
+],
+"novok-komnata": [
+960,
+1280
+],
+"novok-vannaya": [
+960,
+1280
+],
+"ochak-stolovaya": [
+800,
+1066
+],
+"ochak-tv": [
+960,
+1280
+],
+"pf/detsky-centr-01": [
+960,
+1280
+],
+"pf/detsky-centr-02": [
+960,
+1280
+],
+"pf/detsky-centr-03": [
+960,
+1280
+],
+"pf/detsky-centr-04": [
+960,
+1280
+],
+"pf/detsky-centr-05": [
+960,
+1280
+],
+"pf/detsky-centr-06": [
+960,
+1280
+],
+"pf/detsky-centr-07": [
+960,
+1280
+],
+"pf/detsky-centr-08": [
+960,
+1280
+],
+"pf/detsky-centr-09": [
+960,
+1280
+],
+"pf/detsky-centr-10": [
+960,
+1280
+],
+"pf/detsky-centr-11": [
+960,
+1280
+],
+"pf/detsky-centr-12": [
+960,
+1280
+],
+"pf/detsky-centr-13": [
+960,
+1280
+],
+"pf/detsky-centr-14": [
+960,
+1280
+],
+"pf/detsky-centr-15": [
+960,
+1280
+],
+"pf/detsky-centr-16": [
+960,
+1280
+],
+"pf/detsky-centr-17": [
+960,
+1280
+],
+"pf/eniteo-01": [
+960,
+1280
+],
+"pf/eniteo-02": [
+960,
+1280
+],
+"pf/eniteo-03": [
+960,
+1280
+],
+"pf/eniteo-04": [
+960,
+1280
+],
+"pf/eniteo-05": [
+960,
+1280
+],
+"pf/eniteo-06": [
+960,
+1280
+],
+"pf/eniteo-07": [
+960,
+1280
+],
+"pf/eniteo-08": [
+960,
+1280
+],
+"pf/eniteo-09": [
+960,
+1280
+],
+"pf/eniteo-10": [
+960,
+1280
+],
+"pf/eniteo-11": [
+960,
+1280
+],
+"pf/eniteo-12": [
+960,
+1280
+],
+"pf/novokuznetskaya-01": [
+960,
+1280
+],
+"pf/novokuznetskaya-02": [
+960,
+1280
+],
+"pf/novokuznetskaya-03": [
+960,
+1280
+],
+"pf/novokuznetskaya-04": [
+960,
+1280
+],
+"pf/novokuznetskaya-05": [
+960,
+1280
+],
+"pf/ochakovskaya-01": [
+960,
+1280
+],
+"pf/ochakovskaya-02": [
+960,
+1280
+],
+"pf/ochakovskaya-03": [
+960,
+1280
+],
+"pf/ochakovskaya-04": [
+960,
+1280
+],
+"pf/ochakovskaya-05": [
+960,
+1280
+],
+"pf/ochakovskaya-06": [
+960,
+1280
+],
+"pf/ochakovskaya-07": [
+960,
+1280
+],
+"pf/prime-park-01": [
+1280,
+960
+],
+"pf/prime-park-02": [
+1280,
+960
+],
+"pf/prime-park-03": [
+1280,
+960
+],
+"pf/prime-park-04": [
+1280,
+960
+],
+"pf/prime-park-05": [
+960,
+1280
+],
+"pf/prime-park-06": [
+1280,
+960
+],
+"pf/prime-park-07": [
+960,
+1280
+],
+"pf/prime-park-08": [
+960,
+1280
+],
+"pf/prime-park-09": [
+960,
+1280
+],
+"pf/prime-park-10": [
+960,
+1280
+],
+"pf/shelepiha-01": [
+1280,
+852
+],
+"pf/shelepiha-02": [
+852,
+1280
+],
+"pf/shelepiha-03": [
+1280,
+1280
+],
+"pf/shelepiha-04": [
+1280,
+1280
+],
+"pf/shelepiha-05": [
+852,
+1280
+],
+"pf/shelepiha-06": [
+852,
+1280
+],
+"pf/shelepiha-07": [
+852,
+1280
+],
+"pf/shelepiha-08": [
+852,
+1280
+],
+"pf/shelepiha-09": [
+852,
+1280
+],
+"pf/sky-house-01": [
+960,
+1280
+],
+"pf/sky-house-02": [
+960,
+1280
+],
+"pf/sky-house-03": [
+960,
+1280
+],
+"pf/sky-house-04": [
+960,
+1280
+],
+"pf/sky-house-05": [
+960,
+1280
+],
+"pf/sky-house-06": [
+960,
+1280
+],
+"pf/sky-house-07": [
+960,
+1280
+],
+"pf/sky-house-08": [
+960,
+1280
+],
+"pf/sky-house-09": [
+960,
+1280
+],
+"pf/sky-house-10": [
+960,
+1280
+],
+"pf/sky-house-11": [
+960,
+1280
+],
+"pf/sky-house-12": [
+960,
+1280
+],
+"pf/sky-house-13": [
+960,
+1280
+],
+"pf/sky-house-14": [
+960,
+1280
+],
+"pf/sky-house-15": [
+960,
+1280
+],
+"pf/sky-house-16": [
+960,
+1280
+],
+"pf/sky-house-17": [
+960,
+1280
+],
+"pf/sky-house-18": [
+960,
+1280
+],
+"prime-dush": [
+960,
+1280
+],
+"prime-shkaf": [
+960,
+1280
+],
+"prime-spalnya": [
+1280,
+960
+],
+"prime-vannaya": [
+1280,
+960
+],
+"prime-zerkalo": [
+960,
+1280
+],
+"shel-gostinaya": [
+1280,
+852
+],
+"shel-koridor": [
+1280,
+1280
+],
+"shel-spalnya": [
+852,
+1280
+],
+"shel-spalnya-2": [
+852,
+1280
+],
+"shel-stolovaya": [
+852,
+1280
+],
+"sky-gostinaya": [
+960,
+1280
+],
+"sky-kollektor": [
+960,
+1280
+],
+"sky-kuhnya": [
+960,
+1280
+],
+"sky-sanuzel": [
+960,
+1280
+]
+}
