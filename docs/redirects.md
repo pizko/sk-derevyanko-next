@@ -8,3 +8,5 @@
 | /author/todaystudio/ | /новости/ |
 | /portfolio-term/*/ (7 адресов) | /portfolio/ |
 | /sitemap_index.xml | /sitemap.xml |
+
+Страницы услуг, объединённые 28.12.2026 (41 адрес), и удалённые статьи (32): список в `server/htaccess`, тексты в `archive/merged-20261228/` и теге `articles-before-20261228`.

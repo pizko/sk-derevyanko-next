@@ -36,6 +36,16 @@ ok(get("/news/test-b")[0] == 404, "неопубликованная новост
 s, _, b = get("/sitemap-news.xml"); ok(s == 200 and b.count("<loc>") == 1, "sitemap-news"); ok("sitemap-news.xml" in get("/sitemap.xml")[2], "sitemap-news в общем индексе")
 for a, t in {"/news": "/новости/", "/news/test-a/": "/news/test-a", "/sitemap_index.xml": "/sitemap.xml", "/page-sitemap.xml": "/sitemap.xml", "/portfolio-term/shelipha/": "/portfolio/", "/category/uncategorized/": "/новости/", "/author/todaystudio/": "/новости/", "/blog-treschiny-posle-remonta/": "/chistovaya-otdelka-kvartiry-v-moskve/", "/blog-realnye-obekty-do-dogovora/": "/portfolio/", "/kontakty": "/kontakty/", "/portfolio/новокузнецкая": "/portfolio/новокузнецкая/", "/kontakty/index.html": "/kontakty/"}.items():
     s, l, _ = get(a); ok(s == 301 and l == S + t, f"301 {a} → {l}")
+import re
+rules = re.findall(r"^RewriteRule \^((?:blog-|\(remont|\(otdelka|\(dizayn|\(ремонт|ремонт)[^ ]+) https://sk-derevyanko\.ru(/\S+/) \[R=301,L\]", Path("server/htaccess").read_text(), re.M); n = 0
+for pat, to in rules:
+    g = re.match(r"\(([^)]+)\)/\?\$", pat); names = g[1].split("|") if g else [re.sub(r"\(/\|\$\)|/\?\$", "", pat)]
+    for a in names:
+        n += 1
+        for p in (f"/{a}/", f"/{a}"):
+            s, l, _ = get(p)
+            if (s, l) != (301, S + to) or get(to)[0] != 200: ok(False, f"редирект {p}: {s} {l}")
+ok(n >= 73, f"редиректов одним шагом на страницу 200: {n}")
 ok(get("/uslugi/", https=False)[:2] == (301, S + "/uslugi/"), "http → https")
 for p, c in {"/evil.php": 404, "/news.php": 404, "/x.sql": 403, "/.htaccess": 403, "/goods/1": 410, "/wp-login.php": 404, "/portfolio/новокузнецкая/": 200, "/send.php": 405}.items(): ok(get(p)[0] == c, f"{p} {c}")
 def post(d, o=S):

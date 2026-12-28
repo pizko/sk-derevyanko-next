@@ -409,9 +409,9 @@ where = lambda n: PREFIX[n.split("/")[-1].split("-")[0]]
 SPECIAL = {"remont-kuhni-v-moskve": "sky-kuhnya", "remont-kuhni-gostinoy-v-kvartire": "shel-gostinaya", "remont-vannoy-komnaty-pod-klyuch": "prime-vannaya", "remont-sanuzla-v-moskve": "novok-vannaya", "remont-tualeta-pod-klyuch": "pf/sky-house-14",
            "remont-spalni-v-kvartire": "shel-spalnya", "remont-detskoy-komnaty": "detsky-karta", "remont-koridora-i-prihozhey-v-kvartire": "shel-koridor", "remont-balkona-i-lodzhii": "pf/sky-house-04", "remont-v-stile-neoklassika": "pf/ochakovskaya-06",
            "remont-v-stile-loft": "sky-kuhnya", "remont-v-stile-minimalizm": "eni-komnata", "remont-v-skandinavskom-stile": "shel-spalnya-2", "remont-detskogo-centra-v-moskve": "detsky-holl", "remont-uchebnogo-klassa-v-moskve": "pf/detsky-centr-03",
-           "remont-salonov-krasoty-v-moskve": "prime-zerkalo", "remont-pomesheniy-pod-salon-krasoty-v-moskve": "prime-dush", "remont-studii-krasoty-v-moskve": "ochak-stolovaya", "remont-salona-manikyura-v-moskve": "prime-shkaf",
-           "remont-restoranov-v-moskve": "sky-kuhnya", "remont-pomesheniy-pod-restoran-v-moskve": "shel-stolovaya", "remont-kafe-v-moskve": "shel-stolovaya", "remont-pomesheniy-pod-kafe-v-moskve": "sky-kuhnya", "remont-kofeyni-v-moskve": "shel-stolovaya",
-           "remont-stomatologiy-v-moskve": "detsky-holl", "remont-medicinskogo-kabineta-v-moskve": "detsky-holl", "remont-pomesheniy-pod-stomatologiyu-v-moskve": "pf/detsky-centr-14",
+           "remont-salonov-krasoty-v-moskve": "prime-zerkalo", "remont-salona-manikyura-v-moskve": "prime-shkaf",
+           "remont-restoranov-v-moskve": "sky-kuhnya", "remont-kafe-v-moskve": "shel-stolovaya", "remont-kofeyni-v-moskve": "shel-stolovaya",
+           "remont-stomatologiy-v-moskve": "detsky-holl", "remont-medicinskogo-kabineta-v-moskve": "detsky-holl", 
            "remont-resepshenov-v-ofise-v-moskve": "pf/detsky-centr-12", "elitnyy-remont-kvartir-v-moskve": "prime-zerkalo", "chernovoy-remont-kvartiry-v-moskve": "sky-kollektor"}
 
 
@@ -490,8 +490,8 @@ MONTH = "января февраля марта апреля мая июня и�
 ru = lambda d: f"{int(d[8:10])} {MONTH[int(d[5:7]) - 1]} {d[:4]}"
 A_TOPICS = [("elektri", ["remont-kvartir-pod-klyuch-v-moskve", "chernovoy-remont-kvartiry-v-moskve"]), ("sanuzl|santehnik", ["remont-sanuzla-v-moskve", "remont-vannoy-komnaty-pod-klyuch"]), ("kuhn", ["remont-kuhni-v-moskve", "remont-kuhni-gostinoy-v-kvartire"]),
             ("chernov|styazhk|skryt", ["chernovoy-remont-kvartiry-v-moskve", "kapitalnyy-remont-kvartir-v-moskve"]), ("chistov|sten|pola|defekt|tresch", ["chistovaya-otdelka-kvartiry-v-moskve", "remont-kvartir-pod-klyuch-v-moskve"]),
-            ("arend", ["remont-kvartiry-dlya-sdachi-v-arendu", "nedorogoy-remont-kvartiry-v-moskve"]), ("40-m2", ["remont-odnokomnatnyh-kvartir-v-moskve", "remont-studiy-v-moskve"]), ("55-m2", ["remont-dvuhkomnatnyh-kvartir-v-moskve", "remont-evrodvushki-i-evrotreshki"]), ("70-m2", ["remont-trehkomnatnyh-kvartir-v-moskve", "remont-dvuhkomnatnyh-kvartir-v-moskve"]),
-            ("planirovk", ["remont-kvartiry-s-pereplanirovkoy-v-moskve", "dizayn-proekt-kvartiry-v-moskve"]), ("avtorsk", ["avtorskiy-nadzor", "remont-po-dizayn-proektu"]), ("", ["remont-kvartir-pod-klyuch-v-moskve", "ceny-na-remont-kvartir-v-moskve"])]
+            ("arend", ["remont-kvartiry-dlya-sdachi-v-arendu", "nedorogoy-remont-kvartiry-v-moskve"]), ("40-m2", ["remont-odnokomnatnyh-kvartir-v-moskve", "remont-kvartiry-studii-pod-klyuch-v-moskve"]), ("55-m2", ["remont-dvuhkomnatnyh-kvartir-v-moskve", "remont-evrodvushki-i-evrotreshki"]), ("70-m2", ["remont-trehkomnatnyh-kvartir-v-moskve", "remont-dvuhkomnatnyh-kvartir-v-moskve"]),
+            ("planirovk", ["remont-kvartiry-s-pereplanirovkoy-v-moskve", "dizayn-proekt-kvartiry-v-moskve"]), ("avtorsk", ["avtorskiy-nadzor", "dizaynerskiy-remont-kvartir-v-moskve"]), ("", ["remont-kvartir-pod-klyuch-v-moskve", "ceny-na-remont-kvartir-v-moskve"])]
 
 
 def articles():
