@@ -12,7 +12,7 @@ def q(d):
 body = "Прямой ответ на вопрос <b> нет. " .replace("<b> ", "") * 12 + "\n## Первый вопрос?\nОтвет & детали.\n- пункт один\n- пункт два\n## Второй вопрос?\n" + "Ещё текст. " * 40 + "\n## Третий вопрос?\nИтог."
 item = lambda s, k: dict(slug=s, title=f"Проверочная новость {k} о ремонте", seo_title=f"Проверка новости {k}: ремонт квартиры в Москве", seo_description="Описание проверочной новости для теста сервера. " * 3, primary_keyword=f"ключ новости {k}", summary="Короткий анонс проверочной новости, который виден под заголовком.", body=body, source="https://example.com/a", related=["/remont-kuhni-v-moskve/"])
 for x in ("a", "b"):
-    d = item("test-" + x, x); d["seo_description"] = d["seo_description"][:150]; c, o, e = q({"action": "add", "items": [d]}); ok(c == 0, "schedule add " + e)
+    d = item("test-" + x, x); d["seo_description"] = d["seo_description"][:150]; d["body"] += " Вариант " + x; c, o, e = q({"action": "add", "items": [d]}); ok(c == 0, "schedule add " + e)
 c, o, e = q({"action": "publish_now", "slugs": ["test-a"]}); ok(c == 0, "publish_now " + e)
 c, o, e = q({"action": "add", "items": [item("bad", "c") | {"body": "<script>" + body}]}); ok(c != 0, "HTML в статье отклоняется")
 sp.run(["docker", "rm", "-f", "skt"], capture_output=True)
@@ -26,6 +26,8 @@ for _ in range(40):
     if get("/")[0] == 200: break
     time.sleep(1)
 S = "https://sk-derevyanko.ru"
+if get("/")[0] != 200:
+    print(get("/")[:2], sp.run("docker logs skt 2>&1 | tail -15; docker exec skt ls -la /var/www /var/www/html | head -20; docker exec skt cat /var/log/apache2/error.log", shell=True, capture_output=True).stdout.decode()); sys.exit(1)
 s, _, b = get("/"); ok(s == 200 and "104567459" in b and "noindex" not in b and "/send.php" in b, "главная: 200, Метрика, индексация, обработчик")
 s, _, b = get("/новости/"); ok(s == 200 and "/news/test-a" in b and "test-b" not in b and "blog-" in b and "<!--news-->" not in b, "список: новость видна, будущая скрыта, статьи на месте")
 s, _, b = get("/news/test-a"); ok(s == 200 and "TPL_" not in b and b.count("<h1") == 1 and f'canonical" href="{S}/news/test-a"' in b and "noindex" not in b and 'href="#s2"' in b and "/remont-kuhni-v-moskve/" in b and "&amp; детали" in b, "новость целиком")
