@@ -31,4 +31,4 @@ node tests/browser.cjs http://127.0.0.1:8000/   # проверка в Chromium
 - `dist/` из боевой сборки кладётся в `public_html`, `dist-private/news-private/template.html` в `news-private` рядом с ним.
 - `news-private/queue.json` и `history/` при выкладке не трогать: там новости.
 - Заявки: `server/send.php`, письмо и копия в `leads.log` рядом с папкой сайта.
-- Новости: `server/news.php`, очередь ведёт `schedule.py`, одна новость раз в 3 дня в 09:00 МСК.
+- Новости: `server/news.php`, очередь ведёт `schedule.py`, первые 60 новостей по одной в день в 09:00 МСК, дальше раз в 3 дня.

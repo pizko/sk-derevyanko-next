@@ -8,5 +8,10 @@
  "publish_now_per_day": 2,
  "external_links": true,
  "clean_urls": true,
- "default_related": ["/remont-kvartir-pod-klyuch-v-moskve/", "/ceny-na-remont-kvartir-v-moskve/", "/dizayn-proekt-kvartiry-v-moskve/"]
+ "default_related": [
+  "/remont-kvartir-pod-klyuch-v-moskve/",
+  "/ceny-na-remont-kvartir-v-moskve/",
+  "/dizayn-proekt-kvartiry-v-moskve/"
+ ],
+ "daily_first": 60
 }

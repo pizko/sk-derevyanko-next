@@ -12,6 +12,7 @@ PREFIX=CFG['prefix']            # '/news/' or '/novosti/'
 HOUR=int(CFG.get('publish_hour',0))
 CLEAN=bool(CFG.get('clean_urls',True))
 STEP=int(CFG.get('step_days',1))
+DAILY_FIRST=int(CFG.get('daily_first',0))   # first N articles go daily, then every STEP days
 NOW_PER_DAY=int(CFG.get('publish_now_per_day',2))
 REQ='slug title summary body source seo_title seo_description primary_keyword'.split()
 OPT='secondary_keywords sources related'.split()
@@ -129,7 +130,8 @@ def run():
                 new[i[0]]=d
             else:
                 plus=lambda day,n:(datetime.fromisoformat(day)+timedelta(days=n)).date().isoformat()
-                d['day']=max([plus(x['day'],STEP) for x in new]+[plus(today,1)])
+                step=1 if len(new)<DAILY_FIRST else STEP
+                d['day']=max([plus(x['day'],step) for x in new]+[plus(today,1)])
                 new.append(d)
             out['done'].append([d['slug'],d['day']])
         save(new);q=new
@@ -151,7 +153,7 @@ def run():
     pend=sorted([x for x in q if not is_live(x,n)],key=lambda x:x['day'])
     out.update(site=CFG['base'],published=len(q)-len(pend),pending=len(pend),pending_without_seo=sum(1 for d in pend if not d.get('seo_title')),
         next_day=pend[0]['day'] if pend else None,last_day=pend[-1]['day'] if pend else None,
-        publish_time='%02d:00 Europe/Moscow'%HOUR,every_days=STEP,publish_now_left_today=NOW_PER_DAY-sum(1 for x in q if x.get('now')==today))
+        publish_time='%02d:00 Europe/Moscow'%HOUR,every_days=STEP,**({'daily_first':DAILY_FIRST} if DAILY_FIRST else {}),publish_now_left_today=NOW_PER_DAY-sum(1 for x in q if x.get('now')==today))
     print(json.dumps(out,ensure_ascii=False))
 try:run()
 except (ValueError,TypeError,KeyError,AttributeError) as e:sys.exit('Rejected (whole batch, nothing saved): '+str(e)[:400])
