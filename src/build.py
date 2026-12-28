@@ -335,7 +335,7 @@ def home():
 <div class="about-txt"><h2 class="about-h" id="about-h">За результат отвечает<br>Сергей Деревянко</h2><blockquote class="rv"><p>Я лично слежу за качеством и уверен: ремонт должен приносить радость, а не стресс.</p></blockquote>
 <p class="rv">Моя миссия — освободить вас от лишних забот и подарить уютное, красивое и долговечное жильё. Для меня важно, чтобы каждая квартира, за которую мы берёмся, становилась домом, в который хочется возвращаться.</p><p class="about-sign rv">Сергей Деревянко, основатель компании</p></div></section>
 
-<section class="sec nums" aria-label="Условия работы"><ul class="nums-list"><li class="rv"><b data-count>5+</b><span>лет занимаемся ремонтом</span></li><li class="rv"><b data-count>50+</b><span>реализованных проектов</span></li><li class="rv"><b>5–10%</b><span>погрешность сметы</span></li><li class="rv"><b data-count>3 года</b><span>гарантия по договору</span></li></ul></section>
+<section class="sec nums" aria-label="Условия работы"><ul class="nums-list"><li class="rv"><b data-count>5+</b><span>лет занимаемся ремонтом</span></li><li class="rv"><b>7</b><span>объектов с фото в портфолио</span></li><li class="rv"><b>5–10%</b><span>погрешность сметы</span></li><li class="rv"><b data-count>3 года</b><span>гарантия по договору</span></li></ul></section>
 
 <section class="sec hidden-w" aria-labelledby="hid-h"><figure class="rv">{pic(P, "sky-kollektor", "Коллекторный шкаф водоснабжения в ЖК Скай Хаус", "(max-width:900px) 100vw, 45vw")}<figcaption>Коллекторный шкаф, ЖК Скай Хаус</figcaption></figure>
 <div><h2 class="mid" id="hid-h">Красивое начинается с того, чего не видно</h2><ul class="checks"><li class="rv"><h3>Приёмка скрытых работ</h3><p>Электрику, трубы и гидроизоляцию проверяем до того, как их закроет отделка.</p></li><li class="rv"><h3>Отчёт каждую неделю</h3><p>Фото и видео с объекта: видно, что сделано и какие материалы завезены.</p></li><li class="rv"><h3>Открыты для технадзора</h3><p>Готовы к любым проверкам и покажем текущий объект до подписания договора.</p></li></ul>
@@ -556,7 +556,7 @@ def main():
         shutil.rmtree(PRIV, ignore_errors=True)
         shutil.copytree(ROOT / "server/news-private", PRIV / "news-private")
         news_template()
-        for a, b in (("htaccess", ".htaccess"), ("send.php", "send.php"), ("news.php", "news.php")):
+        for a, b in (("htaccess", ".htaccess"), ("send.php", "send.php"), ("news.php", "news.php"), ("llms.txt", "llms.txt")):
             shutil.copy(ROOT / "server" / a, OUT / b)
     for s in GROUP:
         service(s)
