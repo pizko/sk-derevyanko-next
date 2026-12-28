@@ -20,6 +20,7 @@ node tests/browser.cjs http://127.0.0.1:8000/   # проверка в Chromium
 | Проекты | `src/data/projects.json`, фото в `public/assets/img/pf/` |
 | Группы услуг | `src/data/services.json` |
 | Тексты услуг и статей | `src/content/pages/`, `src/content/articles/` |
+| Черновики страниц (видны только в превью) | `src/content/drafts/`: после «да» перенести в `pages/` |
 | Анимации дизайн-проектов | `public/assets/animations/` (оригиналы, тест сверяет их побайтно) |
 
 Каждый push в `main` проверяет обе сборки и публикует превью.

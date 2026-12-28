@@ -37,6 +37,8 @@ def load(folder):
 
 
 PAGES, ARTS = load("pages"), load("articles")
+if not PROD:  # черновики видны только в превью
+    PAGES |= load("drafts")
 ARTS = dict(sorted(ARTS.items(), key=lambda x: x[1]["date"], reverse=True))
 GROUP = {p: g for g in SVC for p in g["pages"]}
 PRICES = "/ceny-na-remont-kvartir-v-moskve/"
@@ -358,6 +360,7 @@ def home():
 def prose(P, body):
     """Ссылки → относительные, таблицы → складываются на телефоне, вопросы → раскрывающиеся блоки, h2/h3 → оглавление."""
     faqs, toc = [], []
+    body = re.sub(r"\{\{pic:([^|]+)\|([^|]+)\|([^}]+)\}\}", lambda m: f'<figure>{pic(P, m[1], m[2], "(max-width:900px) 100vw, 55vw")}<figcaption>{m[3]}</figcaption></figure>', body)
     body = re.sub(r'href="(/[^"]*)"', lambda m: f'href="{P.u(unquote(html.unescape(m[1])))}"', body)
 
     def table(m):
