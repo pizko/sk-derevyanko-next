@@ -4,7 +4,7 @@ const PRJ = require("../src/data/prices.json"), rate = (i) => [...PRJ.design, ..
 const B = process.argv[2]; let bad = 0; const ok = (c, m) => { if (!c) bad++; console.log((c ? "ok   " : "FAIL ") + m); };
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME, args: ["--no-sandbox"] });
-  const P = ["", "uslugi/", "portfolio/", "portfolio/жк-скай-хаус/", "ceny-na-remont-kvartir-v-moskve/", "remont-ofisov-pod-klyuch-v-moskve/", "remont-chetyrehkomnatnyh-kvartir-v-moskve/", "3d-vizualizaciya-interera/", "новости/", "blog-kogda-delayut-styazhku-pola/", "blog-snachala-elektrika-ili-steny/", "kontakty/", "privacy-policy/", "404.html"];
+  const P = ["", "uslugi/", "portfolio/", "portfolio/жк-скай-хаус/", "ceny-na-remont-kvartir-v-moskve/", "remont-ofisov-pod-klyuch-v-moskve/", "remont-chetyrehkomnatnyh-kvartir-v-moskve/", "remont-kvartir-serii-p-44-v-moskve/", "dizayn-proekt-ofisa/", "remont-detskogo-centra-v-moskve/", "3d-vizualizaciya-interera/", "новости/", "blog-kogda-delayut-styazhku-pola/", "blog-snachala-elektrika-ili-steny/", "kontakty/", "privacy-policy/", "404.html"];
   const errs = [];
   for (const w of [320, 360, 390, 430, 768, 1024, 1181, 1280, 1440, 1920, 2560]) {
     const p = await b.newPage({ viewport: { width: w, height: w < 800 ? 740 : 900 } });
