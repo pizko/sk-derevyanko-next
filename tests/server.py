@@ -48,6 +48,15 @@ for pat, to in rules:
 ok(n >= 73, f"редиректов одним шагом на страницу 200: {n}")
 ok(get("/uslugi/", https=False)[:2] == (301, S + "/uslugi/"), "http → https")
 for p, c in {"/evil.php": 404, "/news.php": 404, "/x.sql": 403, "/.htaccess": 403, "/goods/1": 410, "/wp-login.php": 404, "/portfolio/новокузнецкая/": 200, "/send.php": 405}.items(): ok(get(p)[0] == c, f"{p} {c}")
+m = n = 0
+for l in Path("tests/old-urls.tsv").read_text().splitlines():
+    p, to = l.split("\t"); s, loc, _ = get(p)
+    want = (404, "") if to == "-" else (301, S + "/" + (to if to in ("", "#about") else to + "/"))
+    n += 1; m += (s, loc) != want
+    if (s, loc) != want and m < 15: print("  не так:", p, s, loc, "ждали", want)
+ok(not m, f"старых русских адресов проверено {n}, не туда {m}")
+ok(all(get("/" + x + "/")[0] == 200 for x in {l.split("\t")[1] for l in Path("tests/old-urls.tsv").read_text().splitlines()} - {"-", "#about", ""}), "все их цели отвечают 200")
+ok([get(x)[0] for x in ("/новости/", "/portfolio/шелепиха/", "/нет-такой-страницы/", "/ремонт-санузла-что-угодно-7")] == [200, 200, 404, 301], "живые русские адреса целы, чужие 404")
 def post(d, o=S):
     r = sp.run(["curl", "-s", "-w", "%{http_code}", "http://127.0.0.1:8099/send.php", "-H", "Host: sk-derevyanko.ru", "-H", "X-Forwarded-Proto: https", "-H", "Origin: " + o, "-H", "Content-Type: application/json", "-d", json.dumps(d)], capture_output=True).stdout.decode(); return int(r[-3:])
 L = {"name": "Тест\r\nBcc: x@y.z", "phone": "+7 (916) 123-45-67", "interest": "60 м²", "utm_source": "yandex"}

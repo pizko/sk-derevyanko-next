@@ -28,10 +28,23 @@ rub = lambda n: f"{n:,}".replace(",", "\u00a0") + "\u00a0₽"
 nb = lambda s: re.sub(r"(?<![\w-])(в|и|с|к|на|по|от|до|за|из|о|у|для|под|без|или|не) ", "\\1\u00a0", s, flags=re.I)
 
 
+RATE = {x["id"]: x["price"] for x in PR["design"] + PR["tariffs"]}
+
+
+def money(t):
+    """{{standard}} → 35 000 ₽, {{standard*60}} → 2 100 000 ₽, {{date}} → 28 декабря 2026. Все ставки в src/data/prices.json."""
+    t = re.sub(r"\{\{(" + "|".join(RATE) + r")(?:\*(\d+))?\}\}", lambda m: rub(RATE[m[1]] * int(m[2] or 1)), t)
+    return t.replace("{{date}}", ru(PR["as_of"]))
+
+
+MONTH = "января февраля марта апреля мая июня июля августа сентября октября ноября декабря".split()
+ru = lambda d: f"{int(d[8:10])} {MONTH[int(d[5:7]) - 1]} {d[:4]}"
+
+
 def load(folder):
     res = {}
     for f in sorted((SRC / "content" / folder).glob("*.html")):
-        m = re.match(r"<!--(.*?)-->\n", (t := f.read_text()), re.S)
+        m = re.match(r"<!--(.*?)-->\n", (t := money(f.read_text())), re.S)
         res[f.stem] = {**json.loads(m[1]), "body": t[m.end():], "slug": f.stem}
     return res
 
@@ -184,7 +197,7 @@ def tariffs_block(P, head="h3"):
     for i, t in enumerate(PR["tariffs"], 1):
         rows = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in t["rows"])
         c += f'<article class="box tariff rv"><p class="num">0{i}</p><h3>{t["name"]}</h3><dl>{rows}</dl><p class="price">от {rub(t["price"])}<small>/м²</small></p><a class="lnk" href="#calc" data-tariff="{t["id"]}">Рассчитать <span>→</span></a></article>'
-    return f'<{head} class="svc-sub rv">Ремонт под ключ: три тарифа</{head}><div class="svc-tariffs">{c}</div><p class="svc-foot rv">Тариф — это стоимость работ, материалы считаются отдельно. Точную смету готовим бесплатно за 3 рабочих дня по вашему проекту, погрешность 5–10%.</p>'
+    return f'<{head} class="svc-sub rv">Ремонт под ключ: три тарифа</{head}><div class="svc-tariffs">{c}</div><p class="svc-foot rv">Цены на {ru(PR["as_of"])}. Тариф — это стоимость работ, материалы считаются отдельно. Точную смету готовим бесплатно за 3 рабочих дня по вашему проекту, погрешность 5–10%.</p>'
 
 
 def calc_block(P):
@@ -213,7 +226,7 @@ def project_card(P, p, sizes="(max-width:760px) 100vw, 33vw"):
 
 
 FAQ = [
-    ("Сколько стоит ремонт?", "Минимальная стоимость работ — от 35 000 ₽ за квадратный метр по тарифу «Стандарт», «Дизайнерский» — от 45 000 ₽, «Индивидуальный» — от 60 000 ₽. Точная сумма зависит от сложности проекта: её даёт смета после бесплатного замера."),
+    ("Сколько стоит ремонт?", f"Минимальная стоимость работ — от {rub(RATE['standard'])} за квадратный метр по тарифу «Стандарт», «Дизайнерский» — от {rub(RATE['designer'])}, «Индивидуальный» — от {rub(RATE['individual'])}. Точная сумма зависит от сложности проекта: её даёт смета после бесплатного замера."),
     ("Материалы входят в цену?", "Нет, тариф — это стоимость работ. Материалы считаются отдельно: можно закупать самим или поручить закупку нам. Наценка согласуется заранее, перед покупкой вы утверждаете счёт, а доставку мы фиксируем фотоотчётом."),
     ("Какие сроки ремонта?", "Обычно от двух месяцев до полугода, в зависимости от площади и объёма работ. Точный срок фиксируем в договоре."),
     ("Как происходит оплата?", "Оплата делится на этапы, каждый прописан в договоре. Перед началом этапа вносится предоплата, так вы контролируете весь процесс."),
@@ -244,7 +257,7 @@ def cta_band(P, text="Посчитаем ваш объект", type_=""):
 # ───────────────────────── каркас
 
 ORG = {"@type": ["HomeAndConstructionBusiness", "GeneralContractor"], "@id": CO["domain"] + "/#org", "name": CO["name"], "legalName": CO["legal"], "url": CO["domain"] + "/",
-       "image": CO["domain"] + "/assets/img/og.jpg", "logo": CO["domain"] + "/assets/img/icon-180.png", "telephone": [TEL[4:], TEL2[4:]], "email": CO["email"], "priceRange": "от 35 000 ₽/м²",
+       "image": CO["domain"] + "/assets/img/og.jpg", "logo": CO["domain"] + "/assets/img/icon-180.png", "telephone": [TEL[4:], TEL2[4:]], "email": CO["email"], "priceRange": f"от {rub(RATE['standard'])}/м²",
        "founder": {"@type": "Person", "name": CO["founder"]}, "address": {"@type": "PostalAddress", "streetAddress": CO["street"], "addressLocality": CO["city"], "postalCode": CO["postal"], "addressCountry": "RU"},
        "areaServed": [{"@type": "City", "name": "Москва"}, {"@type": "AdministrativeArea", "name": "Московская область"}], "hasMap": CO["maps"],
        "sameAs": [CO[k] for k in ("maps", "telegram_channel", "vk", "youtube", "dzen")]}
@@ -308,7 +321,7 @@ def home():
 <section class="hero" id="top"><div class="hero-img" data-speed="0.12">{pic(P, "shel-gostinaya", "Кухня-гостиная в квартире на Шелепихе после ремонта СК Деревянко", "(max-width:900px) 150vh, 90vw", True)}<p class="cap"><a href="{P.u(card["shelepiha"]["path"])}">Квартира на Шелепихе</a></p></div>
 <h1 class="hero-h"><span class="big">{lines("Ремонт", ">квартир")}</span><span class="sub">под ключ в Москве</span></h1>
 <div class="hero-foot"><p class="hero-txt">Проектируем и ремонтируем квартиры, дома и коммерческие помещения: от первых чертежей до готового интерьера.</p>
-<p class="hero-price"><b>от {rub(35000)}/м²</b><span>Работы, материалы отдельно. При ремонте под ключ технический дизайн-проект в подарок</span></p>
+<p class="hero-price"><b>от {rub(RATE['standard'])}/м²</b><span>Работы, материалы отдельно. При ремонте под ключ технический дизайн-проект в подарок</span></p>
 <div class="hero-act"><a class="btn mag" href="#calc">Рассчитать стоимость <span>→</span></a><a class="lnk" href="#projects">Смотреть проекты <span>↓</span></a></div></div></section>
 
 <section class="sec svc draw" id="design" aria-labelledby="draw-h"><div class="sec-head"><h2 class="giant" id="draw-h">{lines("Сначала", "проект")}</h2><p class="sec-note rv">Чертёж и объёмная модель показывают ремонт до его начала.</p></div>
@@ -353,7 +366,7 @@ def home():
 <section class="cta" id="contacts" aria-labelledby="cta-h"><h2 class="giant cta-h" id="cta-h"><span class="ln" data-drift="-1"><span>Есть</span></span> <span class="ln ind" data-drift="1"><span>объект?</span></span></h2>
 <div class="cta-side"><p class="rv">Расскажите о помещении, подготовим предварительную оценку стоимости.</p><a class="cta-tel rv" href="{TEL}">{CO["phone"]}</a><p class="cta-addr rv">{CO["city"]}, {ADDR}<br><a href="mailto:{CO["email"]}">{CO["email"]}</a></p></div></section>
 {form_section(P)}'''
-    render(P, "Ремонт квартир в Москве под ключ | СК Деревянко", "Ремонт квартир, домов и коммерческих помещений в Москве под ключ: от 35 000 ₽/м², смета с погрешностью 5–10%, еженедельные фотоотчёты, гарантия 3 года.", main,
+    render(P, "Ремонт квартир в Москве под ключ | СК Деревянко", f"Ремонт квартир, домов и коммерческих помещений в Москве под ключ: от {rub(RATE['standard'])}/м², смета с погрешностью 5–10%, еженедельные фотоотчёты, гарантия 3 года.", main,
            [{"@type": "WebSite", "@id": CO["domain"] + "/#site", "url": CO["domain"] + "/", "name": CO["name"], "inLanguage": "ru"}, faq_ld(FAQ)], cls="home")
 
 
@@ -435,7 +448,7 @@ def service(slug):
     P = Page(d["path"])
     img = SPECIAL.get(slug) or g["pics"][g["pages"].index(slug) % len(g["pics"])]
     home_ = g["id"] in ("kvartiry", "komnaty", "novostroyki", "serii")
-    price = f'<p class="ih-price">Работы от {rub(35000)}/м²</p>' if home_ and "35 000" not in d["lead"] else ""
+    price = f'<p class="ih-price">Работы от {rub(RATE['standard'])}/м²</p>' if home_ and "₽" not in d["lead"] else ""
     hero, bl = inner_hero(P, [("Главная", "/"), ("Услуги", "/uslugi/"), (short(slug), None)], d["h1"], d["lead"], img, f"{where(img)}: объект СК Деревянко", f"Наш объект: {where(img)}", d["h1"], price)
     body, toc, faqs = prose(P, d["body"])
     top = g["id"] == "dizayn" and "stile" not in slug
@@ -489,8 +502,6 @@ def portfolio():
                [bl, {"@type": "ImageGallery", "name": p["h1"], "url": ABS(p["path"]), "image": [CO["domain"] + f"/assets/img/{k}-1280.webp" for k in ph]}], "projects", "inner")
 
 
-MONTH = "января февраля марта апреля мая июня июля августа сентября октября ноября декабря".split()
-ru = lambda d: f"{int(d[8:10])} {MONTH[int(d[5:7]) - 1]} {d[:4]}"
 A_TOPICS = [("elektri", ["remont-kvartir-pod-klyuch-v-moskve", "chernovoy-remont-kvartiry-v-moskve"]), ("sanuzl|santehnik", ["remont-sanuzla-v-moskve", "remont-vannoy-komnaty-pod-klyuch"]), ("kuhn", ["remont-kuhni-v-moskve", "remont-kuhni-gostinoy-v-kvartire"]),
             ("chernov|styazhk|skryt", ["chernovoy-remont-kvartiry-v-moskve", "kapitalnyy-remont-kvartir-v-moskve"]), ("chistov|sten|pola|defekt|tresch", ["chistovaya-otdelka-kvartiry-v-moskve", "remont-kvartir-pod-klyuch-v-moskve"]),
             ("arend", ["remont-kvartiry-dlya-sdachi-v-arendu", "nedorogoy-remont-kvartiry-v-moskve"]), ("40-m2", ["remont-odnokomnatnyh-kvartir-v-moskve", "remont-kvartiry-studii-pod-klyuch-v-moskve"]), ("55-m2", ["remont-dvuhkomnatnyh-kvartir-v-moskve", "remont-evrodvushki-i-evrotreshki"]), ("70-m2", ["remont-trehkomnatnyh-kvartir-v-moskve", "remont-dvuhkomnatnyh-kvartir-v-moskve"]),
@@ -561,6 +572,7 @@ def main():
         news_template()
         for a, b in (("htaccess", ".htaccess"), ("send.php", "send.php"), ("news.php", "news.php"), ("llms.txt", "llms.txt")):
             shutil.copy(ROOT / "server" / a, OUT / b)
+        (OUT / "llms.txt").write_text(money((OUT / "llms.txt").read_text()))
     for s in GROUP:
         service(s)
     (OUT / ".nojekyll").touch()

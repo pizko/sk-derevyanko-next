@@ -1,5 +1,6 @@
 /* Проверки в браузере: node tests/browser.cjs URL  (нужны playwright-core и CHROME=путь к Chromium) */
 const { chromium } = require(process.env.PW || "playwright-core");
+const PRJ = require("../src/data/prices.json"), rate = (i) => [...PRJ.design, ...PRJ.tariffs].find((x) => x.id === i).price;
 const B = process.argv[2]; let bad = 0; const ok = (c, m) => { if (!c) bad++; console.log((c ? "ok   " : "FAIL ") + m); };
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME, args: ["--no-sandbox"] });
@@ -27,7 +28,7 @@ const B = process.argv[2]; let bad = 0; const ok = (c, m) => { if (!c) bad++; co
   await p.setViewportSize({ width: 390, height: 844 });
   await p.click(".burger"); ok(await p.isVisible("#menu"), "меню открылось"); await p.keyboard.press("Escape"); ok(!(await p.isVisible("#menu")) && await p.evaluate(() => document.activeElement.className === "burger"), "меню закрылось по Escape, фокус вернулся");
   await p.locator("#c-area").fill("100"); await p.locator('[name=c-tariff][value=designer]').check({ force: true }); await p.locator('[name=c-design][value=full]').check({ force: true }); await p.waitForTimeout(700);
-  ok((await p.textContent(".calc-sum")).replace(/\s/g, "") === "от4800000₽", "калькулятор: 100 м² × 45 000 + 100 × 3 000 = " + await p.textContent(".calc-sum"));
+  ok((await p.textContent(".calc-sum")).replace(/\s/g, "") === `от${100 * (rate("designer") + rate("full"))}₽`, "калькулятор: 100 м² по ставкам из prices.json = " + await p.textContent(".calc-sum"));
   await p.click(".calc-go"); ok(await p.isVisible("#lead-modal") && /100 м², тариф «Дизайнерский»/.test(await p.textContent(".lm-ctx")), "расчёт передан в заявку");
   const f = p.locator("#lead-modal .lead"); await f.locator("[type=submit]").click(); ok(/номер/.test(await f.locator(".form-msg").textContent()), "пустой телефон не проходит");
   await f.locator("[name=phone]").pressSequentially("89161234567"); ok(await f.locator("[name=phone]").inputValue() === "+7 (916) 123-45-67", "маска телефона: " + await f.locator("[name=phone]").inputValue());
