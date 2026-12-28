@@ -27,7 +27,7 @@ for _ in range(40):
     time.sleep(1)
 S = "https://sk-derevyanko.ru"
 if get("/")[0] != 200:
-    print(get("/")[:2], sp.run("docker logs skt 2>&1 | tail -15; docker exec skt ls -la /var/www /var/www/html | head -20; docker exec skt cat /var/log/apache2/error.log", shell=True, capture_output=True).stdout.decode()); sys.exit(1)
+    print(get("/")[:2], sp.run("docker logs skt 2>&1 | tail -15; docker exec skt ls -la /var/www /var/www/html | head -20; curl -si -m5 -H \"Host: sk-derevyanko.ru\" -H \"X-Forwarded-Proto: https\" http://127.0.0.1:8099/ | head -20", shell=True, capture_output=True).stdout.decode()); sys.exit(1)
 s, _, b = get("/"); ok(s == 200 and "104567459" in b and "noindex" not in b and "/send.php" in b, "главная: 200, Метрика, индексация, обработчик")
 s, _, b = get("/новости/"); ok(s == 200 and "/news/test-a" in b and "test-b" not in b and "blog-" in b and "<!--news-->" not in b, "список: новость видна, будущая скрыта, статьи на месте")
 s, _, b = get("/news/test-a"); ok(s == 200 and "TPL_" not in b and b.count("<h1") == 1 and f'canonical" href="{S}/news/test-a"' in b and "noindex" not in b and 'href="#s2"' in b and "/remont-kuhni-v-moskve/" in b and "&amp; детали" in b, "новость целиком")
