@@ -1,0 +1,12 @@
+{
+ "base": "https://sk-derevyanko.ru",
+ "brand": "СК Деревянко",
+ "prefix": "/news/",
+ "list_path": "/новости/",
+ "publish_hour": 9,
+ "step_days": 3,
+ "publish_now_per_day": 2,
+ "external_links": true,
+ "clean_urls": true,
+ "default_related": ["/remont-kvartir-pod-klyuch-v-moskve/", "/ceny-na-remont-kvartir-v-moskve/", "/dizayn-proekt-kvartiry-v-moskve/"]
+}

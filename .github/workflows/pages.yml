@@ -20,6 +20,8 @@ jobs:
           python-version: "3.12"
       - name: Проверка боевой сборки
         run: python3 src/build.py --env production && python3 tests/check.py --env production
+      - name: Боевая сборка на Apache и PHP
+        run: python3 tests/server.py
       - name: Сборка превью (noindex)
         run: python3 src/build.py --base "/${{ github.event.repository.name }}/" && python3 tests/check.py
       - uses: actions/upload-pages-artifact@v3

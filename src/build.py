@@ -13,9 +13,12 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--env", choices=["preview", "production"], default="preview")
 ap.add_argument("--out", default=str(ROOT / "dist"))
 ap.add_argument("--base", default="", help="базовый путь для 404.html, например /sk-derevyanko-next/")
-ap.add_argument("--lead-endpoint", default="", help="адрес обработчика заявок; пусто = тестовый режим")
+ap.add_argument("--lead-endpoint", default=None, help="адрес обработчика заявок; пусто = тестовый режим")
 A = ap.parse_args()
 OUT, PROD = Path(A.out), A.env == "production"
+if A.lead_endpoint is None:
+    A.lead_endpoint = "/send.php" if PROD else ""
+PRIV = OUT.parent / (OUT.name + "-private")  # кладётся рядом с папкой сайта, снаружи не видна
 
 data = lambda n: json.loads((SRC / "data" / f"{n}.json").read_text())
 CO, PR, PROJ, SVC, IMG = (data(n) for n in ("company", "prices", "projects", "services", "images"))
@@ -91,7 +94,7 @@ def lines(*ls):
 
 # ───────────────────────── общие части
 
-NAV = [("Проекты", "/portfolio/"), ("Услуги", "/uslugi/"), ("Цены", PRICES), ("О компании", "/#about"), ("Как работаем", "/#process"), ("Контакты", "/kontakty/")]
+NAV = [("Проекты", "/portfolio/"), ("Услуги", "/uslugi/"), ("Цены", PRICES), ("О компании", "/#about"), ("Как работаем", "/#process"), ("Новости", "/новости/"), ("Контакты", "/kontakty/")]
 
 
 def header(P):
@@ -132,7 +135,7 @@ def footer(P):
 <div><h2>Связаться</h2><p><a class="ftr-tel" href="{TEL}">{CO["phone"]}</a><a class="ftr-tel" href="{TEL2}">{CO["phone2"]}</a><a href="mailto:{CO["email"]}">{CO["email"]}</a></p></div>
 <div><h2>Адрес</h2><p>{CO["postal"]}, {CO["city"]},<br>{ADDR}<a href="{CO["maps"]}" rel="noopener">Открыть в Яндекс Картах</a></p></div>
 <div><h2>Услуги</h2><p>{dirs}</p></div>
-<div><h2>Компания</h2><p><a href="{P.u("/portfolio/")}">Проекты</a><a href="{P.u(PRICES)}">Цены</a><a href="{P.u(BLOG)}">Статьи о ремонте</a><a href="{P.u("/kontakty/")}">Контакты</a></p>
+<div><h2>Компания</h2><p><a href="{P.u("/portfolio/")}">Проекты</a><a href="{P.u(PRICES)}">Цены</a><a href="{P.u(BLOG)}">Новости и статьи</a><a href="{P.u("/kontakty/")}">Контакты</a></p>
 <p class="ftr-soc"><a href="{CO["telegram_channel"]}" rel="noopener">Telegram-канал</a><a href="{CO["vk"]}" rel="noopener">ВКонтакте</a><a href="{CO["youtube"]}" rel="noopener">YouTube</a><a href="{CO["dzen"]}" rel="noopener">Дзен</a></p></div>
 </div>
 <div class="ftr-bot"><span>© {datetime.date.today().year} {CO["legal"]}</span><a href="{P.u("/privacy-policy/")}">Политика обработки персональных данных</a></div></footer>
@@ -256,22 +259,28 @@ def crumbs(P, trail):
     return f'<nav class="crumbs" aria-label="Хлебные крошки"><ol>{li}</ol></nav>', ld
 
 
-def render(P, title, desc, main, ld=(), section="pages", cls="", preload="", og="article"):
+METRIKA = f'''<script>(function(m,e,t,r,i,k,a){{m[i]=m[i]||function(){{(m[i].a=m[i].a||[]).push(arguments)}};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)}})(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");ym({CO["metrika"]},"init",{{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true}});document.addEventListener("sk:event",function(e){{if(e.detail.name!=="link_click")ym({CO["metrika"]},"reachGoal",e.detail.name)}})</script><noscript><img src="https://mc.yandex.ru/watch/{CO["metrika"]}" style="position:absolute;left:-9999px" alt=""></noscript>''' if PROD else ""
+VERIFY = f'<meta name="yandex-verification" content="{CO["yandex_verification"]}"><meta name="google-site-verification" content="{CO["google_verification"]}">' if PROD else ""
+
+
+def render(P, title, desc, main, ld=(), section="pages", cls="", preload="", og="article", tpl=False):
     graph = [{**ORG, **({"hasOfferCatalog": OFFERS} if P.path in ("/", PRICES) else {})}, {"@type": "WebPage", "@id": ABS(P.path) + "#page", "url": ABS(P.path), "name": title, "description": desc, "inLanguage": "ru", "about": {"@id": ORG["@id"]}}, *ld]
-    seo = f'<link rel="canonical" href="{ABS(P.path)}">' if PROD and not P.absolute else '<meta name="robots" content="noindex, nofollow">'
+    seo = f'<link rel="canonical" href="{ABS(P.path)}">' if PROD and (tpl or not P.absolute) else '<meta name="robots" content="noindex, nofollow">'
     fonts = "".join(f'<link rel="preload" href="{P.u("/assets/fonts/" + f + ".woff2")}" as="font" type="font/woff2" crossorigin>' for f in ("alumni-sans-cyrillic", "manrope-cyrillic"))
     doc = f'''<!doctype html><html lang="ru" class="no-js"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{esc(title)}</title><meta name="description" content="{esc(desc)}">{seo}<meta name="theme-color" content="#08090A">
 <meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:site_name" content="{CO["name"]}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{ABS(P.path)}"><meta property="og:image" content="{CO["domain"]}/assets/img/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{P.u("/assets/img/icon-48.png")}" type="image/png"><link rel="apple-touch-icon" href="{P.u("/assets/img/icon-180.png")}">
 <script>(function(r){{r.className="js";setTimeout(function(){{window.__ready||(r.className="no-js")}},3500)}})(document.documentElement)</script>
-{fonts}{preload}<link rel="stylesheet" href="{P.u("/assets/css/site.css")}?v={VER}">
-<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, separators=(",", ":"))}</script></head>
+{VERIFY if P.path == "/" else ""}{fonts}{preload}<link rel="stylesheet" href="{P.u("/assets/css/site.css")}?v={VER}">
+<script type="application/ld+json">{'"TPL_LD"' if tpl else json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, separators=(",", ":"))}</script></head>
 <body class="{cls}" data-root="{P.u("/") or "./"}">{header(P)}
 <main id="main">{main}</main>
 {footer(P)}
-<script src="{P.u("/assets/js/site.js")}?v={VER}" defer></script></body></html>'''
+<script src="{P.u("/assets/js/site.js")}?v={VER}" defer></script>{METRIKA}</body></html>'''
     out = OUT / ("404.html" if P.absolute else P.path.strip("/") + "/index.html" if P.path != "/" else "index.html")
+    if tpl:
+        out = PRIV / "news-private/template.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(arrows(doc))
     if not P.absolute:
@@ -487,15 +496,15 @@ A_TOPICS = [("elektri", ["remont-kvartir-pod-klyuch-v-moskve", "chernovoy-remont
 
 def articles():
     P = Page(BLOG)
-    c, bl = crumbs(P, [("Главная", "/"), ("Статьи", None)])
+    c, bl = crumbs(P, [("Главная", "/"), ("Новости", None)])
     li = "".join(f'<li><a href="{P.u(a["path"])}"><time datetime="{a["date"]}">{ru(a["date"])}</time><b>{a["h1"]}</b></a></li>' for a in ARTS.values())
-    render(P, "Статьи о ремонте квартир: этапы, приёмка, ошибки | СК Деревянко", "Как выбрать подрядчика, принять этапы ремонта и не переплатить за переделки. Статьи СК Деревянко для владельцев квартир в Москве.",
-           f'<section class="phead">{c}<h1 class="giant">Статьи</h1><p class="ih-lead">Как проверять этапы, выбирать материалы и принимать готовый ремонт.</p></section><section class="sec tight"><ul class="a-list">{li}</ul></section>{cta_band(P)}', [bl], "articles", "inner")
+    render(P, "Новости и статьи о ремонте квартир в Москве | СК Деревянко", "Как выбрать подрядчика, принять этапы ремонта и не переплатить за переделки. Статьи СК Деревянко для владельцев квартир в Москве.",
+           f'<section class="phead">{c}<h1 class="giant">Новости</h1><p class="ih-lead">Что меняется в ремонте, как проверять этапы, выбирать материалы и принимать готовый ремонт.</p></section><section class="sec tight"><ul class="a-list"><!--news-->{li}</ul></section>{cta_band(P)}', [bl], "articles", "inner")
     keys = list(ARTS)
     for i, k in enumerate(keys):
         a = ARTS[k]
         P = Page(a["path"])
-        c, bl = crumbs(P, [("Главная", "/"), ("Статьи", BLOG), (a["h1"], None)])
+        c, bl = crumbs(P, [("Главная", "/"), ("Новости", BLOG), (a["h1"], None)])
         body, toc, faqs = prose(P, a["body"])
         sv = next(v for r, v in A_TOPICS if re.search(r, k))
         links = "".join(f'<li><a href="{P.u("/" + s + "/")}">{short(s)}</a></li>' for s in sv)
@@ -504,6 +513,15 @@ def articles():
 <section class="sec text tight">{toc_html(toc)}<article class="prose">{body}</article></section>{cta_band(P, type_="Статья: " + a["h1"])}
 <section class="sec rel two"><div><h2 class="mid">Услуги по теме</h2><ul class="links one">{links}</ul></div><div><h2 class="mid">Читать дальше</h2><ul class="links one">{more}</ul></div></section>'''
         render(P, a["title"], a["description"], main, [bl, {"@type": "Article", "headline": a["h1"], "datePublished": a["date"], "author": {"@id": ORG["@id"]}, "publisher": {"@id": ORG["@id"]}, "image": CO["domain"] + "/assets/img/og.jpg", "mainEntityOfPage": ABS(a["path"])}] + ([faq_ld(faqs)] if faqs else []), "articles", "inner")
+
+
+def news_template():
+    """Страница новости: site.js и стили те же, подстановки TPL_* заполняет server/news.php."""
+    P = Page("/news/TPL_SLUG", absolute=True)
+    c = f'<nav class="crumbs" aria-label="Хлебные крошки"><ol><li><a href="/">Главная</a></li><li><a href="{P.u(BLOG)}">Новости</a></li><li aria-current="page">TPL_H1</li></ol></nav>'
+    render(P, "TPL_TITLE", "TPL_DESC", f'''<section class="phead art-head">{c}<h1 class="mid">TPL_H1</h1><p class="a-meta">TPL_DATE</p><p class="ih-lead">TPL_LEAD</p></section>
+<section class="sec text tight">TPL_TOC<article class="prose">TPL_BODY</article></section>{cta_band(P, type_="Новость: TPL_H1")}
+<section class="sec rel"><h2 class="mid">По теме</h2><ul class="links one">TPL_REL</ul><p><a class="lnk" href="{P.u(BLOG)}">Все новости <span>→</span></a></p></section>''', cls="inner", tpl=True)
 
 
 def simple():
@@ -534,6 +552,12 @@ def main():
     (OUT / "assets/css/site.css").write_text(re.sub(r"\n\s*", "\n", css))
     shutil.copy(SRC / "scripts/site.js", OUT / "assets/js/site.js")
     home(); prices(); catalog(); portfolio(); articles(); simple()
+    if PROD:
+        shutil.rmtree(PRIV, ignore_errors=True)
+        shutil.copytree(ROOT / "server/news-private", PRIV / "news-private")
+        news_template()
+        for a, b in (("htaccess", ".htaccess"), ("send.php", "send.php"), ("news.php", "news.php")):
+            shutil.copy(ROOT / "server" / a, OUT / b)
     for s in GROUP:
         service(s)
     (OUT / ".nojekyll").touch()
@@ -541,7 +565,7 @@ def main():
     if PROD:
         for sec in ("pages", "services", "projects", "articles"):
             (OUT / f"sitemap-{sec}.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{ABS(p)}</loc></url>" for p, s in SITE if s == sec and p != "/privacy-policy/") + "</urlset>\n")
-        (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f'<sitemap><loc>{CO["domain"]}/sitemap-{s}.xml</loc></sitemap>' for s in ("pages", "services", "projects", "articles")) + "</sitemapindex>\n")
+        (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f'<sitemap><loc>{CO["domain"]}/sitemap-{s}.xml</loc></sitemap>' for s in ("pages", "services", "projects", "articles", "news")) + "</sitemapindex>\n")
         robots += f'\nSitemap: {CO["domain"]}/sitemap.xml\n'
     (OUT / "robots.txt").write_text(robots)
     print(f"{A.env}: {len(SITE)} страниц → {OUT}")
