@@ -301,7 +301,7 @@ def home():
     steps = "".join(f'<li class="step"><span class="step-n">0{i}</span><div><h3>{a}</h3><p>{nb(b)}</p></div></li>' for i, (a, b) in enumerate(steps, 1))
     dirs = "".join(f'<li class="rv"><a href="{P.u("/uslugi/#" + g["id"])}"><b>{g["name"]}</b><span>{g["note"]}</span><i>→</i></a></li>' for g in SVC)
     zones = "".join(f'<figure class="rv">{pic(P, n, "ЖК Прайм парк: " + t.lower(), "(max-width:760px) 100vw, 33vw")}<figcaption>{t}</figcaption></figure>' for n, t in [("prime-zerkalo", "Санузел за стеклом"), ("prime-spalnya", "Спальня"), ("prime-dush", "Душевая")])
-    arts = "".join(f'<li><a href="{P.u(a["path"])}">{a["h1"]}</a></li>' for a in [ARTS[k] for k in ("blog-proverka-skrytyh-rabot", "blog-kak-prinyat-kvartiru-posle-remonta", "blog-poryadok-rabot-pri-remonte-kvartiry")])
+    arts = "".join(f'<li><a href="{P.u(a["path"])}">{a["h1"]}</a></li>' for a in [ARTS[k] for k in ("blog-priemka-sanuzla-posle-remonta", "blog-snachala-elektrika-ili-steny", "blog-kogda-delayut-styazhku-pola")])
     main = f'''
 <section class="hero" id="top"><div class="hero-img" data-speed="0.12">{pic(P, "shel-gostinaya", "Кухня-гостиная в квартире на Шелепихе после ремонта СК Деревянко", "(max-width:900px) 150vh, 90vw", True)}<p class="cap"><a href="{P.u(card["shelepiha"]["path"])}">Квартира на Шелепихе</a></p></div>
 <h1 class="hero-h"><span class="big">{lines("Ремонт", ">квартир")}</span><span class="sub">под ключ в Москве</span></h1>
@@ -508,11 +508,11 @@ def articles():
         body, toc, faqs = prose(P, a["body"])
         sv = next(v for r, v in A_TOPICS if re.search(r, k))
         links = "".join(f'<li><a href="{P.u("/" + s + "/")}">{short(s)}</a></li>' for s in sv)
-        more = "".join(f'<li><a href="{P.u(ARTS[x]["path"])}">{ARTS[x]["h1"]}</a></li>' for x in (keys[(i + 1) % len(keys)], keys[(i + 2) % len(keys)], keys[(i + 9) % len(keys)]))
-        main = f'''<section class="phead art-head">{c}<h1 class="mid">{a["h1"]}</h1><p class="a-meta"><time datetime="{a["date"]}">{ru(a["date"])}</time></p></section>
+        more = "".join(f'<li><a href="{P.u(ARTS[x]["path"])}">{ARTS[x]["h1"]}</a></li>' for x in (keys[i + 1:] + keys[:i])[:3])
+        main = f'''<section class="phead art-head">{c}<h1 class="mid">{a["h1"]}</h1><p class="a-meta"><time datetime="{a["date"]}">{ru(a["date"])}</time>{", обновлено " + ru(a["modified"]) if a.get("modified") else ""}</p></section>
 <section class="sec text tight">{toc_html(toc)}<article class="prose">{body}</article></section>{cta_band(P, type_="Статья: " + a["h1"])}
 <section class="sec rel two"><div><h2 class="mid">Услуги по теме</h2><ul class="links one">{links}</ul></div><div><h2 class="mid">Читать дальше</h2><ul class="links one">{more}</ul></div></section>'''
-        render(P, a["title"], a["description"], main, [bl, {"@type": "Article", "headline": a["h1"], "datePublished": a["date"], "author": {"@id": ORG["@id"]}, "publisher": {"@id": ORG["@id"]}, "image": CO["domain"] + "/assets/img/og.jpg", "mainEntityOfPage": ABS(a["path"])}] + ([faq_ld(faqs)] if faqs else []), "articles", "inner")
+        render(P, a["title"], a["description"], main, [bl, {"@type": "Article", "headline": a["h1"], "datePublished": a["date"], "dateModified": a.get("modified", a["date"]), "author": {"@id": ORG["@id"]}, "publisher": {"@id": ORG["@id"]}, "image": CO["domain"] + "/assets/img/og.jpg", "mainEntityOfPage": ABS(a["path"])}] + ([faq_ld(faqs)] if faqs else []), "articles", "inner")
 
 
 def news_template():
