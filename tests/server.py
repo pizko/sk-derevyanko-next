@@ -17,7 +17,7 @@ c, o, e = q({"action": "publish_now", "slugs": ["test-a"]}); ok(c == 0, "publish
 c, o, e = q({"action": "add", "items": [item("bad", "c") | {"body": "<script>" + body}]}); ok(c != 0, "HTML в статье отклоняется")
 sp.run(["docker", "rm", "-f", "skt"], capture_output=True)
 sp.run(["docker", "run", "-d", "--name", "skt", "-p", "8099:80", "-v", f"{W}:/var/www/", "php:8.4-apache", "bash", "-c",
-        "mv /var/www/public_html /var/www/html 2>/dev/null; chown -R www-data /var/www; printf '#!/bin/sh\\ncat >> /var/www/mail.txt\\n' > /usr/local/bin/sm; chmod +x /usr/local/bin/sm; echo 'sendmail_path=/usr/local/bin/sm' > /usr/local/etc/php/conf.d/m.ini; a2enmod rewrite headers expires deflate; exec apache2-foreground"], check=True, stdout=sp.DEVNULL)
+        "cd /; rmdir /var/www/html; mv /var/www/public_html /var/www/html; chown -R www-data /var/www; printf '#!/bin/sh\\ncat >> /var/www/mail.txt\\n' > /usr/local/bin/sm; chmod +x /usr/local/bin/sm; echo 'sendmail_path=/usr/local/bin/sm' > /usr/local/etc/php/conf.d/m.ini; a2enmod rewrite headers expires deflate; exec apache2-foreground"], check=True, stdout=sp.DEVNULL)
 def get(p, *h, https=True):
     a = ["curl", "-s", "-D", "-", "http://127.0.0.1:8099" + U.quote(p, safe="/?=&%"), "-H", "Host: sk-derevyanko.ru", *sum((["-H", x] for x in h), [])] + (["-H", "X-Forwarded-Proto: https"] if https else [])
     r = sp.run(a, capture_output=True).stdout.decode(); hd, _, b = r.partition("\r\n\r\n")
